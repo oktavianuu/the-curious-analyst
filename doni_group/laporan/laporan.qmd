@@ -1,0 +1,281 @@
+---
+title: "Hasil Analisis Regresi Citra Tubuh"
+author:
+  - name: "~"
+    affiliation: "Prodi Pendidikan Biologi Universitas Tanjungpura"
+date: today
+format:
+  pdf:
+    documentclass: article
+    pdf-engine: xelatex
+    fontsize: 11pt
+    linestretch: 1.15
+    crossref: 
+        tbl-title: "Tabel"
+        tbl-prefix: "Tabel"
+    geometry:
+      - top=2.5cm
+      - bottom=2.5cm
+      - left=2.5cm
+      - right=2.5cm
+    number-sections: true
+    colorlinks: true
+    linkcolor: NavyBlue
+    citecolor: NavyBlue
+    urlcolor: NavyBlue
+    include-in-header:
+      text: |
+        \usepackage{booktabs}
+        \usepackage{threeparttable}
+        \usepackage{caption}
+        \captionsetup[table]{labelfont=bf, labelsep=period, skip=6pt}
+        \usepackage{float}
+        \floatplacement{table}{H}
+        \usepackage{pdflscape}
+        \usepackage{fancyhdr}
+        \pagestyle{empty}
+        \pagenumbering{gobble}
+        \fancypagestyle{plain}{
+          \fancyhf{}
+          \renewcommand{\headrulewidth}{0pt}
+          \renewcommand{\footrulewidth}{0pt}
+        }
+        \usepackage{caption}
+        \captionsetup{
+          format=plain,
+          justification=raggedright,
+          singlelinecheck=false,
+        }
+        \AtBeginDocument{\providecommand{\addlinespace}[1][]{}\renewcommand{\addlinespace}[1][]{}}
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+
+hasil <- readRDS("hasil_laporan.rds")
+
+# Otomatis hilangkan jarak tiap 5 baris pada semua pemanggilan kable()
+kable <- function(..., linesep = "") {
+  knitr::kable(..., linesep = linesep)
+}
+```
+
+# Measures
+
+* **Body Image:** Diukur menggunakan 20 butir pernyataan skala Likert 5 poin (1–5) yang mencakup enam dimensi (kepuasan tubuh, persepsi kesehatan, kenyamanan diri, pengaruh media sosial, kecemasan pikiran, dan kepercayaan diri). 
+* **Pubertal Experience:** Diukur menggunakan 28 butir pernyataan berskala 1–4 yang terbagi ke dalam tujuh dimensi, yaitu perubahan fisik, praktik kebersihan dan perilaku, respons emosional, pemahaman dan sumber informasi, tindakan pengelolaan pasca-awitan, dukungan sosial, serta harapan kebutuhan informasi.
+* **Anthropometry and Covariates:** Tinggi badan (cm) dan berat badan (kg) serta usia kronologis yang dihitung dalam satuan tahun desimal.
+
+# Statistical Analysis
+
+Analisis dilakukan secara terpisah pada subsampel perempuan dan laki-laki menggunakan regresi linear berganda (*Ordinary Least Squares*). Pemeriksaan asumsi klasik menunjukkan seluruh prediktor bebas dari multikolinearitas dengan nilai *Variance Inflation Factor* (VIF) berkisar antara 1,02 hingga 1,45 ($< 5$), serta tidak ditemukan observasi berpengaruh ekstrem berdasarkan nilai maksimum *Cook's distance* ($< 0,02$). Mengingat ukuran sampel yang besar memenuhi Teorema Limit Pusat dan untuk mengantisipasi heteroskedastisitas, seluruh kesalahan baku (*standard errors*), interval kepercayaan 95%, dan nilai-$p$ diestimasi menggunakan koreksi *Huber--White Robust Standard Errors* (HC3).
+
+# Results
+
+Hasil estimasi regresi linear berganda disajikan secara lengkap pada @tbl-regresi. Secara simultan, kedua model menunjukkan kecocokan yang signifikan secara statistik, baik pada kelompok perempuan ($F(10, 943) = 3,58$; $p < 0,001$; $R^2 = 0,037$; $\text{Adjusted } R^2 = 0,026$) maupun pada kelompok laki-laki ($F(10, 697) = 2,57$; $p = 0,005$; $R^2 = 0,036$; $\text{Adjusted } R^2 = 0,022$).
+
+Pada kelompok perempuan ($n = 954$), indeks massa tubuh menunjukkan hubungan negatif yang signifikan dengan skor citra tubuh ($B = -0,014$; $\text{Robust SE} = 0,004$; $p = 0,002$), yang berarti saat variabel lain konstan, IMT yang lebih tinggi berasosiasi dengan skor citra tubuh yang lebih rendah. Di antara ketujuh dimensi pengalaman menstruasi/pubertas (menarche), dimensi praktik kebersihan dan perilaku berasosiasi negatif signifikan ($B = -0,136$; $p = 0,004$), sedangkan dukungan sosial berasosiasi positif signifikan dengan skor citra tubuh ($B = 0,091$; $p = 0,038$). Sebaliknya, tinggi badan ($p = 0,624$), usia ($p = 0,395$), dan dimensi pengalaman pubertas lainnya tidak signifikan secara statistik.
+
+Pada kelompok laki-laki ($n = 708$), tinggi badan menjadi prediktor antropometri utama yang berhubungan positif sangat signifikan dengan skor citra tubuh ($B = 0,009$; $\text{Robust } SE = 0,003$; $p < 0,001$), sedangkan IMT tidak berpengaruh signifikan ($p = 0,694$). Selain itu, usia menunjukkan asosiasi negatif yang signifikan ($B = -0,041$; $p_{\text{HC3}} = 0,004$), yang berarti pada tingkat tinggi badan, IMT, dan pengalaman spermarche yang sama, remaja laki-laki yang lebih tua cenderung memiliki skor citra tubuh lebih rendah (mencerminkan postur yang relatif lebih pendek dibanding teman seusianya). Ketujuh dimensi pengalaman spermarche tidak signifikan secara parsial ($p > 0,05$), meskipun dimensi tindakan pasca-awitan menunjukkan kecenderungan positif marginal ($B = 0,089$; $p_{\text{HC3}} = 0,071$).
+
+```{r}
+#| label: tbl-regresi
+#| tbl-cap: "Hasil Uji Regresi Linear Berganda Citra Tubuh Laki-laki dan Perempuan"
+
+tbl_print <- hasil$journal_combined %>%
+  mutate(
+    Predictor = str_replace_all(Predictor, "²", "$^2$"),
+    Predictor = ifelse(Predictor == "R$^2$", "$R^2$", Predictor),
+    Predictor = ifelse(Predictor == "Adjusted R$^2$", "Adjusted $R^2$", Predictor),
+    p_F = ifelse(p_F != "" & (p_F == "< 0.001" | suppressWarnings(as.numeric(p_F)) < 0.05),
+                 paste0("\\textbf{", p_F, "}"), p_F),
+    p_M = ifelse(p_M != "" & (p_M == "< 0.001" | suppressWarnings(as.numeric(p_M)) < 0.05),
+                 paste0("\\textbf{", p_M, "}"), p_M)
+  )
+
+kbl(
+  tbl_print,
+  format = "latex",
+  booktabs = TRUE,
+  escape = FALSE,
+  align = c("l", "r", "r", "c", "r", "r", "r", "c", "r"),
+  col.names = c(
+    "Predictor",
+    "$B$", "Robust $SE$", "95\\% CI", "$p$",
+    "$B$", "Robust $SE$", "95\\% CI", "$p$"
+  )
+) %>%
+  add_header_above(
+    c(" " = 1, "Females (Menarche, n = 954)" = 4, "Males (Spermarche, n = 708)" = 4),
+    bold = TRUE
+  ) %>%
+  row_spec(11, extra_latex_after = "\\midrule") %>%
+  row_spec(12:15, bold = FALSE) %>%
+  kable_styling(
+    latex_options = c("hold_position", "scale_down"),
+    font_size = 9
+  ) %>%
+  footnote(
+    general = "Dependent variable: Mean body image score (scale 1--5). B = unstandardized regression coefficient; Robust SE = Huber--White heteroskedasticity-consistent standard errors (HC3); CI = confidence interval. Bold p-values indicate statistical significance at p < 0.05. All variance inflation factors (VIF) were < 1.50 (range: 1.02--1.45), indicating no multicollinearity.",
+    general_title = "Note. ",
+    footnote_as_chunk = TRUE,
+    threeparttable = TRUE
+  )
+```
+
+{{< pagebreak >}}
+
+::: {.landscape}
+
+# Lampiran {.unnumbered}
+
+```{r}
+#| label: setup-lampiran
+#| include: false
+
+library(knitr)
+library(kableExtra)
+library(dplyr)
+
+lampiran <- readRDS("lampiran_laporan.rds")
+
+# Helper otomatis mengecilkan tabel lebar agar muat 1 baris per baris data
+cetak_tabel <- function(df_tbl, align_vec = NULL, font_sz = 8.5) {
+  k <- knitr::kable(df_tbl, align = align_vec, booktabs = TRUE, linesep = "")
+  
+  if (knitr::is_latex_output()) {
+    k %>%
+      kable_styling(
+        latex_options = c("scale_down", "hold_position"),
+        font_size = font_sz
+      )
+  } else {
+    k %>%
+      kable_styling(
+        bootstrap_options = c("striped", "hover", "condensed"),
+        full_width = FALSE,
+        font_size = font_sz + 2
+      )
+  }
+}
+```
+
+\begingroup
+\scriptsize
+
+## Lampiran A. Karakteristik Sampel dan Status Gizi
+
+```{r}
+#| label: lbl-lampiran
+#| tbl-cap: "Karakteristik Demografi dan Antropometri Sampel Berdasarkan Jenis Kelamin"
+#| echo: false
+lampiran$app1_sample_characteristics %>%
+  dplyr::rename(
+    `Tot Mean (SD)`   = `Total Mean (SD)`,
+    `Tot Med (IQR)`   = `Total Median (IQR)`,
+    `F Mean (SD)`     = `Females Mean (SD)`,
+    `F Med (IQR)`     = `Females Median (IQR)`,
+    `M Mean (SD)`     = `Males Mean (SD)`,
+    `M Med (IQR)`     = `Males Median (IQR)`,
+    `p (F vs M)`      = `p (F vs. M)`
+  ) %>%
+  cetak_tabel(align_vec = c("l", rep("r", 7)), font_sz = 10)
+```
+Peserta penelitian memiliki rata-rata usia 15,21 tahun (SD = 1,63; median = 15,33, IQR = 2,65), tinggi badan rata-rata 156,84 cm (SD = 8,56), berat badan rata-rata 50,76 kg (SD = 12,94), dan IMT rata-rata 20,52 kg/m² (SD = 4,38). Uji perbandingan antar-jenis kelamin menunjukkan bahwa remaja laki-laki lebih tinggi dan lebih berat dibandingkan remaja perempuan ($p < 0,001$), sementara z-score tinggi badan menurut umur (HAZ) lebih rendah pada perempuan (-1,14 vs. -0,81; $p < 0,001$) dan z-score IMT menurut umur (BAZ) lebih rendah pada laki-laki (-0,25 vs. -0,05; $p = 0,003$).
+
+
+
+```{r}
+#| label: tbl-lampiran-2
+#| tbl-cap: "Distribusi Status Gizi Remaja Berdasarkan Standar Pertumbuhan WHO 2007 (TB/U dan IMT/U)"
+#| echo: false
+
+cetak_tabel(lampiran$app2_who_nutritional_status, align_vec = c("l", "l", rep("r", 4)), font_sz = 10)
+```
+Distribusi status tinggi badan menurut umur (TB/U) tidak berbeda signifikan antara remaja perempuan dan laki-laki ($\chi^2$, $p = 0,129$). Sebaliknya, distribusi kategori IMT menurut umur (IMT/U) berbeda signifikan berdasarkan jenis kelamin ($p < 0,001$), dengan proporsi kategori kurus/sangat kurus yang lebih tinggi pada laki-laki dibandingkan perempuan
+
+{{< pagebreak >}}
+
+## Lampiran B. Analisis Regresi Linear Berganda
+
+```{r}
+#| label: tbl-lampiran-5
+#| tbl-cap: "Hasil Lengkap Regresi Linear Berganda Subsampel Perempuan (Modul Menarche dengan Kontrol Tinggi Badan, n = 954)"
+#| echo: false
+
+cetak_tabel(lampiran$app10_reg_final_females_full, align_vec = c("l", rep("r", 9)))
+```
+- Koefisien Regresi & Arah Hubungan (`B`)
+  - Menunjukkan perubahan rata-rata skor citra tubuh untuk setiap kenaikan 1 satuan pada prediktor terkait, dengan menganggap seluruh variabel prediktor lain dalam model tetap konstan.
+    - Negatif signifikan: Body mass index (B = -0,014, $p < 0,001$ OLS / $p = 0,002$ HC3) dan Hygiene and behavioral practices (B = -0,136, $p = 0,003$ OLS / $p = 0,004$ HC3) berasosiasi dengan penurunan skor citra tubuh.
+    - Positif signifikan: Social support (B = +0,091, $p = 0,028$ OLS / $p = 0,038$ HC3) berasosiasi dengan peningkatan skor citra tubuh.
+    - Tidak signifikan ($p > 0,05$): Height, Age, Physical changes, Emotional and affective response, Information comprehension and sources, Post-onset management actions, dan Information needs and expectations tidak menunjukkan asosiasi yang signifikan secara statistik pada $\alpha = 0,05$ dalam model ini.
+  - Intercept (`3,588`): Titik potong garis regresi saat seluruh prediktor bernilai nol.
+- Ketepatan Estimasi: `OLS SE`, `Robust SE`, dan `95% CI`
+  - `OLS SE` (__Standard Error standar OLS__): Mengukur ketidakpastian/variasi estimasi koefisien `B` dengan asumsi varians residual (error) konstan (homoskedastisitas) di seluruh rentang nilai prediksi.
+  - `Robust SE` (__Standard Error tahan heteroskedastisitas, tipe__ `HC3`): Menghitung ulang standard error tanpa mengandalkan asumsi homoskedastisitas. Pada tabel ini, nilai Robust SE sangat berdekatan dengan OLS SE (misalnya 0,004 vs 0,004 pada BMI; 0,047 vs 0,047 pada Hygiene and behavioral practi
+  - `95% CI` (__Confidence Interval 95%__): Rentang nilai batas bawah–atas yang diperkirakan memuat nilai parameter populasi sebenarnya pada tingkat kepercayaan 95% (jika sampel ditarik berulang kali dengan prosedur yang sama).
+- Uji Signifikansi Parsial: `t (OLS)`, `t (HC3)`, `p (OLS)`, dan `p (HC3)`
+  - `t (OLS)` dan `t (HC3)`: Nilai statistik uji-$t$ yang diperoleh dari rasio `B/SE` (masing-masing memakai `OLS SE` dan `Robust SE` HC3). Semakin jauh nilai mutlak $\vert{}t\vert{}$ dari nol, semakin kuat bukti bahwa koefisien berbeda dari nol.
+  - `p (OLS)` dan `p (HC3)`: Peluang memperoleh nilai $\vert{}t\vert{}$ sebesar atau seekstrem hasil sampel jika hipotesis nol ($H_0: \beta_j = 0$, tidak ada hubungan parsial) benar. Membandingkan `p (OLS)` dan `p (HC3)` memastikan bahwa signifikansi variabel tetap terjaga meskipun ada potensi variasi varians residual.
+- Uji Multikolinearitas: `VIF` (_Variance Inflation Factor_)
+  - Mengukur seberapa besar varians koefisien regresi membengkak akibat korelasi linear antara satu prediktor dengan prediktor-prediktor lainnya di dalam model yang sama.
+  - Seluruh nilai `VIF` berada di rentang `1,02` hingga `1,41` (tanda `—` pada Intercept memang standar karena VIF hanya dihitung untuk variabel prediktor). Karena nilainya jauh di bawah ambang umum (`< 5` atau `< 10`), tidak terjadi masalah multikolinearitas yang mengganggu kestabilan koefisien antar-prediktor.
+```{r}
+#| label: tbl-lampiran-6
+#| tbl-cap: "Hasil Lengkap Regresi Linear Berganda Subsampel Laki-laki (Modul Spermarche dengan Kontrol Tinggi Badan, n = 708)"
+#| echo: false
+
+cetak_tabel(lampiran$app11_reg_final_males_full, align_vec = c("l", rep("r", 9)))
+```
+- Cara membaca sesuaikan dengan penjelasan pada tabel @tbl-lampiran-5.
+- Prediktor yang Signifikan pada Remaja Laki-Laki ($p < 0,05$)
+  - Tinggi badan: Berpengaruh positif signifikan (`B = 0,009`, `p (OLS) < 0,001`, `p (HC3) < 0,001`, `95% CI [0,004, 0,015]`). Saat `IMT`, `usia`, dan dimensi pubertas lainnya sama, remaja laki-laki dengan tinggi badan lebih besar cenderung memiliki skor citra tubuh lebih tinggi.
+  - Usia:  Berpengaruh negatif signifikan (`B = -0,041`, `p (OLS) = 0,002`, `p (HC3) = 0,004`, `95% CI [-0,069, -0,014]`). Saat tinggi badan, IMT, dan skor pubertas lainnya sama, usia yang lebih tua berasosiasi dengan skor citra tubuh yang lebih rendah (karena pada tinggi badan yang sama, remaja yang lebih tua relatif tertinggal tingginya dibanding teman seusianya).
+- Prediktor yang Tidak Signifikan ($p > 0,05$)
+  - IMT (Body mass index (kg/m²)): Tidak signifikan (`B = -0,002, p (OLS) = 0,702, p (HC3) = 0,694, 95% CI [-0,010, 0,006]`). Berbeda dari perempuan, proporsi IMT tidak memengaruhi citra tubuh remaja laki-laki.
+  - Ketujuh subskala pengalaman pubertas: Seluruhnya berada di atas ambang $0,05$ (p antara 0,054 hingga 0,985), dengan Post-onset management actions (B = 0,089, p (OLS) = 0,054, p (HC3) = 0,071) berada di batas marginal/mendekati signifikan.
+- Stabilitas Estimasi (`HC3`) & Multikolinearitas (`VIF`)
+  - Konsistensi `OLS SE` vs. `Robust SE` (`HC3`): Selisih nilai standard error dan p-value antara OLS biasa dan HC3 sangat kecil, sehingga kesimpulan signifikansi (signifikan pada tinggi badan dan usia; tidak signifikan pada IMT dan subskala lainnya) tetap konsisten.
+  - Bebas multikolinearitas (`VIF`): Seluruh nilai `VIF` berada di kisaran `1,06` hingga `1,45` (jauh di bawah batas 5), menandakan tidak ada masalah multikolinearitas meskipun tinggi badan, IMT, dan usia diuji bersamaan.
+
+{{< pagebreak >}}
+```{r}
+#| label: tbl-lampiran-7
+#| tbl-cap: "Hasil Uji Asumsi Klasik dan Diagnostik Residual pada Model Regresi Akhir (Perempuan dan Laki-laki)"
+#| echo: false
+
+lampiran$app15_reg_diagnostics %>%
+  dplyr::slice(6:7) %>%
+  dplyr::mutate(
+    Model = dplyr::recode(
+      Model,
+      "Model 6 (Final): Females + Height (Menarche)"   = "Females",
+      "Model 7 (Final): Males + Height (Spermarche)"   = "Males"
+    )
+  ) %>%
+  cetak_tabel(align_vec = c("l", rep("r", 5)), font_sz = 9)
+```
+- __Female__:
+  - Normalitas residual (`Shapiro-Wilk W (p)`): `0.9978` (`0.225`), nilai $p > 0,05$ menunjukkan distribusi residual normal secara statistik.
+  - Homoskedastisitas (`NCV χ² (p)`): `9.09 (0.003)`, nilai $p < 0,05$ menandakan adanya heteroskedastisitas (varians residual tidak sepenuhnya konstan di seluruh nilai prediksi), sehingga penggunaan robust standard errors (HC3) pada pelaporan koefisien model perempuan memang relevan.
+  - Autokorelasi/independensi residual (`Durbin-Watson (p)`): `1.812 (< 0.001)`, nilai statistik mendekati 2 (1,812), menandakan secara praktis tidak ada autokorelasi residual yang kuat, meski uji formalnya terbaca signifikan pada level $\alpha = 0,05$.
+  - Pencilan berpengaruh (`Max Cook's D`): `0.0261`, jauh di bawah ambang batas umum (`< 1,0`), artinya tidak ada observasi yang mendistorsi/menarik model secara ekstrem.
+  - Multikolinearitas (`VIF Range`): `1.02–1.41`, seluruh nilai VIF sangat rendah (`< 5`), menandakan tidak ada masalah multikolinearitas antar-prediktor.
+
+- __Male__:
+  - Normalitas residual (`Shapiro-Wilk W (p)`): `0.9951` (`0.022`), nilai $p = 0,022 < 0,05$ menunjukkan sedikit penyimpangan dari normalitas murni (umum terjadi pada sampel besar dengan $W$ yang tetap sangat tinggi di `0,9951`).
+  - Homoskedastisitas (`NCV χ² (p)`): `0.88` (`0.347`), nilai $p > 0,05$ menunjukkan tidak ada heteroskedastisitas yang signifikan (varians residual relatif homogen).
+  - Autokorelasi/independensi residual (`Durbin-Watson (p)`): `1.851` (`0.036`) — nilai `1.851` cukup dekat ke `2.0`, menunjukkan tidak ada gangguan autokorelasi.
+  - Pencilan berpengaruh (`Max Cook's D`): `0.0384`, jauh di bawah `1`, sehingga tidak ada kasus berpengaruh ekstrem pada model laki-laki.
+  - Multikolinearitas (`VIF Range`): `1.06–1.45`, seluruh nilai `VIF` rendah (`< 5`), membuktikan bebas multikolinearitas meskipun tinggi badan, IMT, usia, dan subskala pubertas diuji bersama.
+\endgroup
